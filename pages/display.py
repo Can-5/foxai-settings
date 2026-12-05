@@ -1,4 +1,4 @@
-"""Ekran (görüntü) ayarları sayfası."""
+"""Ekran (görüntü) ayarları sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from pages.base_page import BasePage
-from theme import ACCENT, TEXT_MUTED
+from theme import Tokens
 from widgets import (
     ActionRow,
     Card,
@@ -19,12 +19,13 @@ from widgets import (
 
 
 class DisplayPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         # Çözünürlük
         lay.addWidget(SectionLabel("Ekran"))
@@ -81,7 +82,7 @@ class DisplayPage(BasePage):
         # Çoklu ekran
         card4 = Card("Çoklu ekran", "İkincil monitörleri yapılandırın.")
         multi = QLabel("İkincil ekran: Bağlı değil")
-        multi.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 13px; background: transparent;")
+        multi.setStyleSheet(f"color: {Tokens.text_muted(dark)}; font-size: 13px; background: transparent;")
         card4.content_lay.addWidget(multi)
         btn_detect = QPushButton("Ekranları denetle")
         btn_detect.setObjectName("ghost")

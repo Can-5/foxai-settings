@@ -30,7 +30,7 @@ from PyQt6.QtWidgets import (
 from pages._root import output_tail, run_pkexec, run_ro
 from pages.base_page import BasePage
 from pages.system_info import _os_release
-from theme import ACCENT, BG, CARD, INPUT, TEXT, TEXT_MUTED
+from theme import Tokens
 from widgets import Card, SectionLabel
 
 _OLLAMA_URL = "http://127.0.0.1:11434"
@@ -107,7 +107,7 @@ class _ChatWorker(QThread):
 
 
 class AiPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._worker: _ChatWorker | None = None
         self._build_ui()
@@ -119,6 +119,7 @@ class AiPage(BasePage):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(16)
         root.addWidget(SectionLabel("AI Asistan"))
+        dark = True
 
         # Durum / kurulum kartı
         st = Card(
@@ -129,8 +130,9 @@ class AiPage(BasePage):
         self.status_lbl = QLabel("Durum denetleniyor…")
         self.status_lbl.setWordWrap(True)
         self.status_lbl.setStyleSheet(
-            f"color: {TEXT}; font-size: 12px; background: {CARD}; padding: 10px 12px; "
-            f"border-radius: 8px; border: 1px solid {INPUT};"
+            f"color: {Tokens.text_primary(dark)}; font-size: 12px; "
+            f"background: {Tokens.bg_elevated(dark)}; padding: 10px 12px; "
+            f"border-radius: 8px; border: 1px solid {Tokens.border(dark)};"
         )
         st.add_widget(self.status_lbl)
 
@@ -180,8 +182,8 @@ class AiPage(BasePage):
         self.transcript = QTextBrowser()
         self.transcript.setMinimumHeight(220)
         self.transcript.setStyleSheet(
-            f"QTextBrowser {{ background: {BG}; color: {TEXT}; border: 1px solid {INPUT}; "
-            f"border-radius: 8px; padding: 10px; font-size: 13px; }}"
+            f"QTextBrowser {{ background: {Tokens.bg_base(dark)}; color: {Tokens.text_primary(dark)}; "
+            f"border: 1px solid {Tokens.border(dark)}; border-radius: 8px; padding: 10px; font-size: 13px; }}"
         )
         chat.add_widget(self.transcript)
 

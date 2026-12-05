@@ -1,4 +1,4 @@
-"""Bluetooth ayarları sayfası."""
+"""Bluetooth ayarları sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -6,17 +6,18 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from pages.base_page import BasePage
-from theme import ACCENT, TEXT_MUTED
+from theme import Tokens
 from widgets import Card, SectionLabel, SettingRow, ToggleControl
 
 
 class BluetoothPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         lay.addWidget(SectionLabel("Bluetooth"))
         card = Card("Bluetooth", "Kablosuz dış çevre birimlerini eşleştirin.")
@@ -27,7 +28,7 @@ class BluetoothPage(BasePage):
         )
         status = QLabel("Cihaz bulunamadı · Eşleştirilmiş cihaz yok")
         status.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 13px; background: transparent;"
+            f"color: {Tokens.text_muted(dark)}; font-size: 13px; background: transparent;"
         )
         card.content_lay.addWidget(status)
         btn_scan = QPushButton("Cihazları tara")

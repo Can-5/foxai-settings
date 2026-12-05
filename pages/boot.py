@@ -1,4 +1,4 @@
-"""Önyükleyici (GRUB) & Çekirdek ayarları sayfası (gerçek GRUB2 desteği)."""
+"""Önyükleyici (GRUB) & Çekirdek ayarları sayfası (gerçek GRUB2 desteği) — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (
 
 from pages._root import output_tail, run_ro, safe_kernel_args
 from pages.base_page import BasePage
-from theme import BORDER, INPUT, TEXT, TEXT_MUTED
+from theme import Tokens
 from widgets import Card, SectionLabel, SelectControl, SettingRow, SpinControl
 
 GRUB_FILE = "/etc/default/grub"
@@ -27,7 +27,7 @@ GRUB_CFG = "/boot/grub2/grub.cfg"
 
 
 class BootPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._kv: dict[str, str] = {}
         self._build_ui()
@@ -53,14 +53,16 @@ class BootPage(BasePage):
         rlay = QHBoxLayout(row)
         rlay.setContentsMargins(0, 0, 0, 0)
         rlay.setSpacing(12)
+        dark = True
         k = QLabel(key)
         k.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 12px; font-weight: 700; background: transparent; min-width: 200px;"
+            f"color: {Tokens.text_muted(dark)}; font-size: 12px; font-weight: 700; background: transparent; min-width: 200px;"
         )
         v = QLabel(self._kv.get(key, "—"))
         v.setStyleSheet(
-            f"color: {TEXT}; font-size: 12px; font-family: monospace; background: {INPUT}; "
-            f"padding: 6px 10px; border-radius: 6px; border: 1px solid {BORDER};"
+            f"color: {Tokens.text_primary(dark)}; font-size: 12px; font-family: monospace; "
+            f"background: {Tokens.input_bg(dark)}; padding: 6px 10px; border-radius: 6px; "
+            f"border: 1px solid {Tokens.border(dark)};"
         )
         v.setWordWrap(True)
         rlay.addWidget(k, 0)
@@ -71,6 +73,7 @@ class BootPage(BasePage):
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         self._kv = self._read_grub_defaults()
         if "_error" in self._kv:
@@ -123,8 +126,9 @@ class BootPage(BasePage):
         # Çekirdek parametreleri
         params_edit = QLineEdit(self._kv.get("GRUB_CMDLINE_LINUX", ""))
         params_edit.setStyleSheet(
-            f"background: {INPUT}; border: 1px solid {BORDER}; border-radius: 8px; "
-            f"padding: 8px 12px; color: {TEXT}; font-family: monospace;"
+            f"background: {Tokens.input_bg(dark)}; border: 1px solid {Tokens.border(dark)}; "
+            f"border-radius: 8px; padding: 8px 12px; color: {Tokens.text_primary(dark)}; "
+            f"font-family: monospace;"
         )
         self._params_edit = params_edit
         card.add_widget(
@@ -141,7 +145,7 @@ class BootPage(BasePage):
         card.content_lay.addWidget(btn_apply)
         self._apply_status = QLabel("")
         self._apply_status.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 12px; background: transparent;"
+            f"color: {Tokens.text_muted(dark)}; font-size: 12px; background: transparent;"
         )
         self._apply_status.setWordWrap(True)
         card.add_widget(self._apply_status)
@@ -155,7 +159,7 @@ class BootPage(BasePage):
         if rc == 0 and out.strip():
             for line in out.strip().splitlines():
                 lbl = QLabel("• " + line.strip())
-                lbl.setStyleSheet(f"color: {TEXT}; font-size: 12px; background: transparent;")
+                lbl.setStyleSheet(f"color: {Tokens.text_primary(dark)}; font-size: 12px; background: transparent;")
                 lbl.setWordWrap(True)
                 menu_card.add_widget(lbl)
         elif rc == 0:

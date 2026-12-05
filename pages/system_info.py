@@ -1,4 +1,4 @@
-"""Donanım & Sistem Bilgisi sayfası."""
+"""Donanım & Sistem Bilgisi sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import shutil
 from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from pages.base_page import BasePage
+from theme import Tokens
 from widgets import Card, SectionLabel, SettingRow
 
 
@@ -98,15 +99,19 @@ def _gb(kb: int) -> str:
 
 
 class SystemInfoPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _kv(self, title: str, value: str) -> SettingRow:
-        return SettingRow(title, "", QLabel(value))
+        dark = True
+        lbl = QLabel(value)
+        lbl.setStyleSheet(f"color: {Tokens.text_primary(dark)}; font-size: 13px; background: transparent;")
+        return SettingRow(title, "", lbl)
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         osrel = _os_release()
         mem = _meminfo()

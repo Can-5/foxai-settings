@@ -1,11 +1,11 @@
-"""Bildirim ayarları sayfası."""
+"""Bildirim ayarları sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
 from PyQt6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from pages.base_page import BasePage
-from theme import ACCENT, TEXT
+from theme import Tokens
 from widgets import (
     ActionRow,
     Card,
@@ -18,12 +18,13 @@ from widgets import (
 
 
 class NotificationsPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         lay.addWidget(SectionLabel("Bildirimler"))
         card = Card(
@@ -81,7 +82,7 @@ class NotificationsPage(BasePage):
             rlay.setSpacing(12)
             lbl = QLabel(app_name)
             lbl.setStyleSheet(
-                f"color: {TEXT}; font-size: 13px; font-weight: 600; background: transparent;"
+                f"color: {Tokens.text_primary(dark)}; font-size: 13px; font-weight: 600; background: transparent;"
             )
             tgl = ToggleControl(enabled)
             tgl.toggled_value.connect(

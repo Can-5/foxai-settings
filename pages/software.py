@@ -1,4 +1,4 @@
-"""Yazılım & Güncelleme sayfası (depo, paket, güncelleme yönetimi)."""
+"""Yazılım & Güncelleme sayfası (depo, paket, güncelleme yönetimi) — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (
 
 from pages._root import output_tail, run_ro, valid_pkg_name
 from pages.base_page import BasePage
-from theme import ACCENT, SUCCESS, TEXT, TEXT_MUTED, WARN
+from theme import Tokens
 from widgets import (
     Card,
     SectionLabel,
@@ -27,13 +27,14 @@ from widgets import (
 
 
 class SoftwarePage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._proc = None
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         # Güncellemeler
         lay.addWidget(SectionLabel("Yazılım Güncellemeleri"))
@@ -74,7 +75,7 @@ class SoftwarePage(BasePage):
         card.content_lay.addWidget(btn_upgrade)
         self._updates_status = QLabel("Henüz denetlenmedi.")
         self._updates_status.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 12px; background: transparent;"
+            f"color: {Tokens.text_muted(dark)}; font-size: 12px; background: transparent;"
         )
         self._updates_status.setWordWrap(True)
         card.add_widget(self._updates_status)
@@ -209,7 +210,7 @@ class SoftwarePage(BasePage):
 
         if not all_ids:
             lbl = QLabel(f"Depo listesi alınamadı (rc={rc}). {err.strip() or out.strip()}")
-            lbl.setStyleSheet(f"color: {WARN}; font-size: 12px; background: transparent;")
+            lbl.setStyleSheet(f"color: {Tokens.warn(dark)}; font-size: 12px; background: transparent;")
             lbl.setWordWrap(True)
             self._repos_box.addWidget(lbl)
             return
@@ -222,11 +223,11 @@ class SoftwarePage(BasePage):
             rlay.setSpacing(12)
             r = QLabel(repo_id)
             r.setStyleSheet(
-                f"color: {TEXT}; font-size: 13px; font-weight: 700; background: transparent;"
+                f"color: {Tokens.text_primary(dark)}; font-size: 13px; font-weight: 700; background: transparent;"
             )
             state = QLabel("etkin" if is_enabled else "kapalı")
             state.setStyleSheet(
-                f"color: {SUCCESS}; font-size: 12px;" if is_enabled else f"color: {TEXT_MUTED}; font-size: 12px;"
+                f"color: {Tokens.success(dark)}; font-size: 12px;" if is_enabled else f"color: {Tokens.text_muted(dark)}; font-size: 12px;"
             )
             btn = QPushButton("Kapat" if is_enabled else "Aç")
             btn.setObjectName("ghost")

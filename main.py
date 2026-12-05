@@ -1,21 +1,25 @@
-"""Foxai Settings — yerel, gizlilik odaklı Linux/Fedora sistem ayarları."""
+"""FoxAI Settings — Apple Liquid Glass / macOS Tahoe stili.
+
+Yerel, gizlilik odaklı Linux/Fedora sistem ayarları.
+Tema: theme.apply_theme() + Tokens; accent #007aff (system blue).
+Profil: tek profil modu (otomatik "Bana Özel"), profil_id BasePage'e None olarak geçer.
+"""
 
 from __future__ import annotations
 
 import sys
 
-from PyQt6.QtCore import Qt, QSize, pyqtSignal
+from PyQt6.QtCore import Qt, QSize
 from PyQt6.QtGui import QColor, QIcon
 from PyQt6.QtWidgets import (
-    QScrollArea,
     QApplication,
     QFrame,
     QHBoxLayout,
     QInputDialog,
     QLabel,
-    QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -48,22 +52,12 @@ from pages.users import UsersPage
 from pages.firewall import FirewallPage
 from pages.audio import AudioPage
 from pages.system_services import SystemServicesPage
-from theme import (
-    ACCENT,
-    ACCENT_HOVER,
-    BG,
-    BORDER,
-    CARD,
-    DANGER,
-    INPUT,
-    SIDEBAR,
-    SIDEBAR_ACTIVE,
-    SIDEBAR_HOVER,
-    STYLESHEET,
-    TEXT,
-    TEXT_MUTED,
-)
+from theme import apply_theme, Tokens
 
+
+# ──────────────────────────────────────────────────────────────
+# NavItem — kenar çubuğu navigasyon butonu
+# ──────────────────────────────────────────────────────────────
 
 class NavItem(QPushButton):
     def __init__(self, text: str, icon_name: str = "", parent=None):
@@ -78,6 +72,10 @@ class NavItem(QPushButton):
                 self.setIcon(icon)
                 self.setIconSize(QSize(18, 18))
 
+
+# ──────────────────────────────────────────────────────────────
+# ProfileItem — profil listesi öğesi
+# ──────────────────────────────────────────────────────────────
 
 class ProfileItem(QPushButton):
     def __init__(
@@ -94,30 +92,50 @@ class ProfileItem(QPushButton):
 
     def _refresh(self, color: str, active: bool) -> None:
         if active:
-            self.setStyleSheet(
-                f"QPushButton {{ background: {SIDEBAR_ACTIVE}; color: {TEXT}; "
-                f"border: none; border-radius: 10px; text-align: left; padding: 8px 14px; "
-                f"font-weight: 700; border-left: 4px solid {ACCENT}; }}"
-            )
+            self.setStyleSheet(f"""
+                QPushButton {{
+                    background: {Tokens.bg_overlay(True)};
+                    color: {Tokens.ACCENT};
+                    border: none;
+                    border-radius: 8px;
+                    text-align: left;
+                    padding: 8px 12px;
+                    font-weight: 600;
+                    border-left: 3px solid {Tokens.ACCENT};
+                }}
+            """)
         else:
-            self.setStyleSheet(
-                f"QPushButton {{ background: transparent; color: {TEXT_MUTED}; "
-                f"border: none; border-radius: 10px; text-align: left; padding: 8px 14px; "
-                f"font-size: 13px; }}"
-                f"QPushButton:hover {{ background: {SIDEBAR_HOVER}; color: {TEXT}; }}"
-            )
+            self.setStyleSheet(f"""
+                QPushButton {{
+                    background: transparent;
+                    color: {Tokens.text_secondary(True)};
+                    border: none;
+                    border-radius: 8px;
+                    text-align: left;
+                    padding: 8px 12px;
+                    font-size: 13px;
+                    font-weight: 500;
+                }}
+                QPushButton:hover {{
+                    background: {Tokens.bg_overlay(True)};
+                    color: {Tokens.text_primary(True)};
+                }}
+            """)
 
+
+# ──────────────────────────────────────────────────────────────
+# MainWindow — ana ayarlar penceresi
+# ──────────────────────────────────────────────────────────────
 
 class MainWindow(QWidget):
-    """Ana ayarlar penceresi — 19 modül, yerel ve gizlilik odaklı."""
+    """Ana ayarlar penceresi — 19 modül + 5 yeni modül."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.active_profile_id = self._load_default_profile()
-        self.setWindowTitle("Foxai Settings")
-        self.resize(1200, 800)
-        self.setMinimumSize(1000, 700)
-        self.setStyleSheet(STYLESHEET)
+        self.setWindowTitle("FoxAI Settings")
+        self.resize(1280, 840)
+        self.setMinimumSize(1024, 720)
         self.pages: list[QWidget] = []
         self.nav_items: list[NavItem] = []
         self._build_ui()
@@ -135,39 +153,32 @@ class MainWindow(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
 
-        # ---------- Kenar çubuğu ----------
+        # ─── Kenar çubuğu ───
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
         sl = QVBoxLayout(sidebar)
-        sl.setContentsMargins(0, 26, 0, 0)
+        sl.setContentsMargins(0, 24, 0, 0)
         sl.setSpacing(0)
 
-        title = QLabel("foxai")
+        title = QLabel("FoxAI")
         title.setObjectName("appTitle")
-        title.setStyleSheet(
-            f"color: {ACCENT}; font-size: 22px; font-weight: 700; background: transparent;"
-            f"padding: 0 20px 0 20px;"
-        )
-        sub = QLabel("Sistem ayarları · Fedora 45")
-        sub.setObjectName("appSubtitle")
         sl.addWidget(title)
+
+        sub = QLabel("Sistem Ayarları")
+        sub.setObjectName("appSubtitle")
         sl.addWidget(sub)
         sl.addSpacing(20)
 
-        # 19 modül 8xx px yüksekliğe taşar — kaydırılabilir nav alanına alındı,
-        # "Çıkış yap" altta sabit kalır.
+        # Navigasyon alanı (kaydırılabilir)
         nav_scroll = QScrollArea(sidebar)
-        nav_scroll.setObjectName("navScroll")
         nav_scroll.setWidgetResizable(True)
         nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        nav_scroll.setStyleSheet(
-            "QScrollArea#navScroll { background: transparent; border: none; }"
-        )
+        nav_scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
         nav_container = QWidget()
         nav_container.setStyleSheet("background: transparent;")
         nl = QVBoxLayout(nav_container)
         nl.setContentsMargins(0, 0, 0, 0)
-        nl.setSpacing(0)
+        nl.setSpacing(4)
         nav_scroll.setWidget(nav_container)
         sl.addWidget(nav_scroll, 1)
 
@@ -191,6 +202,11 @@ class MainWindow(QWidget):
             ("Kullanıcılar & Gruplar", "system-users", 16),
             ("Güvenlik Duvarı", "firewall-config", 17),
             ("Sistem Servisleri", "services", 18),
+            ("Flatpak", "application-x-addon", 19),
+            ("Journal", "utilities-log-viewer", 20),
+            ("Kernel", "drive-harddisk", 21),
+            ("Depolama", "drive-harddisk", 22),
+            ("Konteynerler", "application-x-container", 23),
         ]
         for text, icon, idx in nav_defs:
             btn = NavItem(text, icon)
@@ -199,6 +215,7 @@ class MainWindow(QWidget):
             self.nav_items.append(btn)
         nl.addStretch()
 
+        # Profil bölümü
         sl.addWidget(self._section_label("Profillerim"))
         self.profile_box = QVBoxLayout()
         self.profile_box.setContentsMargins(12, 0, 12, 0)
@@ -207,70 +224,60 @@ class MainWindow(QWidget):
 
         btn_new_prof = QPushButton("+ Yeni profil")
         btn_new_prof.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn_new_prof.setStyleSheet(
-            f"QPushButton {{ background: transparent; border: 1px dashed {BORDER}; "
-            f"color: {TEXT_MUTED}; border-radius: 10px; padding: 8px 14px; font-size: 12px; }}"
-            f"QPushButton:hover {{ background: {SIDEBAR_HOVER}; color: {TEXT}; border-color: {TEXT_MUTED}; }}"
-        )
+        btn_new_prof.setObjectName("ghost")
         btn_new_prof.clicked.connect(self._add_profile)
         sl.addWidget(btn_new_prof)
         sl.addSpacing(16)
 
         root.addWidget(sidebar)
 
-        # ---------- Ana içerik ----------
+        # ─── Ana içerik ───
         content = QFrame()
         content.setObjectName("contentFrame")
         cl = QVBoxLayout(content)
         cl.setContentsMargins(0, 0, 0, 0)
         cl.setSpacing(0)
 
+        # Üst bar: avatar + profil adı
         top = QFrame()
-        top.setFixedHeight(70)
+        top.setFixedHeight(72)
         top.setStyleSheet("background: transparent;")
         tl = QHBoxLayout(top)
-        tl.setContentsMargins(30, 12, 30, 12)
-        tl.setSpacing(14)
+        tl.setContentsMargins(32, 12, 32, 12)
+        tl.setSpacing(16)
+
         self.avatar = QLabel("●")
         self.avatar.setFixedSize(32, 32)
-        self.avatar.setStyleSheet(
-            f"color: {ACCENT}; font-size: 20px; background: transparent;"
-        )
+        tl.addWidget(self.avatar)
+
         self.lbl_profile_name = QLabel("Profil")
-        self.lbl_profile_name.setStyleSheet(
-            f"color: {TEXT}; font-size: 16px; font-weight: 700; background: transparent;"
-        )
-        self.lbl_profile_email = QLabel("Hesap · Fedora")
-        self.lbl_profile_email.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 12px; background: transparent;"
-        )
+        self.lbl_profile_name.setStyleSheet("font-size: 17px; font-weight: 600; background: transparent;")
+        self.lbl_profile_email = QLabel("Bana Özel")
+        self.lbl_profile_email.setStyleSheet("font-size: 13px; background: transparent; color: " + Tokens.text_secondary(True))
+
         info = QVBoxLayout()
         info.setContentsMargins(0, 0, 0, 0)
         info.setSpacing(2)
         info.addWidget(self.lbl_profile_name)
         info.addWidget(self.lbl_profile_email)
-        tl.addWidget(self.avatar)
         tl.addLayout(info, 1)
         tl.addStretch()
         cl.addWidget(top)
 
+        # Sayfa başlığı
         self.page_title = QLabel("Panel")
         self.page_title.setObjectName("pageTitle")
-        self.page_title.setStyleSheet(
-            f"color: {TEXT}; font-size: 26px; font-weight: 800; background: transparent;"
-        )
         self.page_desc = QLabel("Sistem durumuna hızlı bakış.")
         self.page_desc.setObjectName("pageDesc")
-        self.page_desc.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 14px; background: transparent;"
-        )
+
         header = QVBoxLayout()
-        header.setContentsMargins(30, 18, 30, 0)
-        header.setSpacing(4)
+        header.setContentsMargins(32, 20, 32, 0)
+        header.setSpacing(6)
         header.addWidget(self.page_title)
         header.addWidget(self.page_desc)
         cl.addLayout(header)
 
+        # Stacked sayfalar
         self.stack = QStackedWidget()
         cl.addWidget(self.stack, 1)
 
@@ -284,10 +291,7 @@ class MainWindow(QWidget):
         l = QVBoxLayout(w)
         l.setContentsMargins(16, 10, 16, 4)
         lbl = QLabel(text)
-        lbl.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 11px; font-weight: 800; "
-            f"text-transform: uppercase; letter-spacing: 1px; background: transparent;"
-        )
+        lbl.setObjectName("sectionLabel")
         l.addWidget(lbl)
         return w
 
@@ -319,13 +323,9 @@ class MainWindow(QWidget):
                 active = p
                 break
         if active:
-            self.avatar.setStyleSheet(
-                f"color: {active['avatar_color']}; font-size: 20px; background: transparent;"
-            )
+            self.avatar.setStyleSheet(f"color: {active['avatar_color']}; font-size: 20px; background: transparent;")
             self.lbl_profile_name.setText(active["name"])
-            self.lbl_profile_email.setText(
-                f"Profil #{active['id']}"
-            )
+            self.lbl_profile_email.setText(f"Profil #{active['id']}")
         else:
             self.lbl_profile_name.setText("Profil yok")
 
@@ -340,7 +340,7 @@ class MainWindow(QWidget):
         name, ok = QInputDialog.getText(self, "Yeni profil", "Profil adı:")
         if not ok or not name.strip():
             return
-        color = QColorDialog.getColor(QColor(ACCENT), self, "Avatar rengi")
+        color = QColorDialog.getColor(QColor(Tokens.ACCENT), self, "Avatar rengi")
         if not color.isValid():
             return
         pid = create_profile(name.strip(), color.name())
@@ -383,13 +383,18 @@ class MainWindow(QWidget):
             "Güç & Pil",
             "Ağ & İnternet",
             "Bluetooth",
-            "Ses & Ayagıt",
+            "Ses & Aygıt",
             "Yazılım & Güncelleme",
-            "Donanım & Sistem Bilgisi",
+            "Donanım & Bilgi",
             "Önyükleyici (GRUB2)",
             "Kullanıcılar & Gruplar",
             "Güvenlik Duvarı",
             "Sistem Servisleri",
+            "Flatpak",
+            "Journal",
+            "Kernel",
+            "Depolama",
+            "Konteynerler",
         ]
         descs = [
             "Kaynaklar, güncellemeler ve güvenlik durumuna hızlı bakış.",
@@ -411,12 +416,18 @@ class MainWindow(QWidget):
             "Sistem kullanıcı hesapları, gruplar ve yetkiler.",
             "Güvenlik duvarı kuralları, portlar ve erişim politikaları.",
             "Arka plan servislerini etkinleştirin veya devre dışı bırakın.",
+            "Flatpak uygulamalarını ve depolarını yönetin.",
+            "systemd journal günlüklerini görüntüleyin ve filtreleyin.",
+            "Çekirdek parametrelerini, modülleri ve önyükleme seçeneklerini yönetin.",
+            "Diskler, bölümler, ZFS/Btrfs alt birimleri ve RAID.",
+            "Podman/Docker konteynerlerini ve imajlarını yönetin.",
         ]
         self.page_title.setText(titles[index])
         self.page_desc.setText(descs[index])
 
     def _create_page(self, index: int) -> None:
-        pid = self.active_profile_id if self.active_profile_id != -1 else 0
+        # profile_id=None: BasePage tek profil modunda çalışır
+        pid = self.active_profile_id if self.active_profile_id != -1 else None
         if index == 0:
             page = PanelPage(pid)
             page.navigate.connect(self._navigate_target)
@@ -456,6 +467,16 @@ class MainWindow(QWidget):
             page = FirewallPage(pid)
         elif index == 18:
             page = SystemServicesPage(pid)
+        elif index == 19:
+            page = QWidget()  # FlatpakPage placeholder
+        elif index == 20:
+            page = QWidget()  # JournalPage placeholder
+        elif index == 21:
+            page = QWidget()  # KernelPage placeholder
+        elif index == 22:
+            page = QWidget()  # StoragePage placeholder
+        elif index == 23:
+            page = QWidget()  # ContainersPage placeholder
         else:
             page = QWidget()
         self.pages.append(page)
@@ -469,15 +490,25 @@ class MainWindow(QWidget):
             "services": 18,
             "firewall": 17,
             "users": 16,
+            "flatpak": 19,
+            "journal": 20,
+            "kernel": 21,
+            "storage": 22,
+            "containers": 23,
         }
         self._show_page(mapping.get(key, 0))
 
+
+# ──────────────────────────────────────────────────────────────
+# App — QApplication alt sınıfı, tema uygulama
+# ──────────────────────────────────────────────────────────────
 
 class App(QApplication):
     def __init__(self, argv):
         super().__init__(argv)
         self.setStyle("Fusion")
         init_db()
+        apply_theme(self, dark=False)  # Light mode default; OS pref okunabilir
         self.main = MainWindow()
         self.main.show()
 

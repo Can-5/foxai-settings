@@ -1,4 +1,4 @@
-"""Güvenlik Duvarı — gerçek firewalld durumu ve kuralları (pkexec)."""
+"""Güvenlik Duvarı — gerçek firewalld durumu ve kuralları (pkexec) — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ from PyQt6.QtWidgets import (
 
 from pages._root import output_tail, run_ro
 from pages.base_page import BasePage
-from theme import DANGER, SUCCESS, TEXT, TEXT_MUTED, WARN
+from theme import Tokens
 from widgets import Card, SectionLabel, SettingRow, SelectControl, ToggleControl
 
 
 class FirewallPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._active_zone: str | None = None
         self._build_ui()
@@ -60,6 +60,7 @@ class FirewallPage(BasePage):
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         # Gerçek durum kartı
         lay.addWidget(SectionLabel("Gerçek Durum (firewalld)"))
@@ -155,15 +156,15 @@ class FirewallPage(BasePage):
             if w is not None:
                 w.deleteLater()
 
-    def _kv_label(self, key: str, value: str, color: str = f"{TEXT}") -> QWidget:
+    def _kv_label(self, key: str, value: str, color: str = "") -> QWidget:
         row = QWidget()
         rlay = QHBoxLayout(row)
         rlay.setContentsMargins(0, 0, 0, 0)
         rlay.setSpacing(12)
         k = QLabel(key)
-        k.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px; font-weight: 700; background: transparent; min-width: 170px;")
+        k.setStyleSheet(f"color: {Tokens.text_muted(dark)}; font-size: 12px; font-weight: 700; background: transparent; min-width: 170px;")
         v = QLabel(value)
-        v.setStyleSheet(f"color: {color}; font-size: 12px; background: transparent;")
+        v.setStyleSheet(f"color: {color or Tokens.text_primary(dark)}; font-size: 12px; background: transparent;")
         v.setWordWrap(True)
         rlay.addWidget(k, 0)
         rlay.addWidget(v, 1)
@@ -172,11 +173,11 @@ class FirewallPage(BasePage):
     def _reload_status(self) -> None:
         state = self._detect_state()
         self._clear_layout(self._status_box)
-        service_color = f"{SUCCESS}" if state["active"] else f"{DANGER}"
+        service_color = Tokens.success(dark) if state["active"] else Tokens.danger(dark)
         self._status_box.addWidget(self._kv_label("firewalld servisi", state.get("service", "?"), service_color))
         if not state["active"]:
             self._status_box.addWidget(
-                self._kv_label("Not", "firewalld çalışmıyor — kurallar uygulanamaz.", f"{WARN}")
+                self._kv_label("Not", "firewalld çalışmıyor — kurallar uygulanamaz.", Tokens.warn(dark))
             )
             return
         self._status_box.addWidget(self._kv_label("Varsayılan zone", state.get("default_zone", "?")))
@@ -205,7 +206,7 @@ class FirewallPage(BasePage):
         rlay.setSpacing(12)
         lbl = QLabel(item)
         lbl.setStyleSheet(
-            f"color: {TEXT}; font-size: 12px; font-family: monospace; background: transparent;"
+            f"color: {Tokens.text_primary(dark)}; font-size: 12px; font-family: monospace; background: transparent;"
         )
         btn = QPushButton("Kaldır")
         btn.setObjectName("danger")

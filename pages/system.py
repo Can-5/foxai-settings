@@ -1,4 +1,4 @@
-"""Sistem ayarları sayfası."""
+"""Sistem ayarları sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from pages.base_page import BasePage
-from theme import ACCENT, TEXT_MUTED
+from theme import Tokens
 from widgets import (
     ActionRow,
     Card,
@@ -18,12 +18,13 @@ from widgets import (
 
 
 class SystemPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         # Cihaz
         lay.addWidget(SectionLabel("Cihaz"))
@@ -99,7 +100,7 @@ class SystemPage(BasePage):
             "Gizlilik odaklı · Sıfır telemetri · Açık kaynak"
         )
         about.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 13px; line-height: 1.6; background: transparent;"
+            f"color: {Tokens.text_muted(dark)}; font-size: 13px; line-height: 1.6; background: transparent;"
         )
         about.setWordWrap(True)
         card4.content_lay.addWidget(about)

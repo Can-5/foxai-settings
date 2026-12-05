@@ -1,4 +1,4 @@
-"""Sistem Servisleri ayarları sayfası."""
+"""Sistem Servisleri ayarları sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -12,17 +12,18 @@ from PyQt6.QtWidgets import (
 )
 
 from pages.base_page import BasePage
-from theme import ACCENT, TEXT, TEXT_MUTED
+from theme import Tokens
 from widgets import Card, SectionLabel, SettingRow, ToggleControl
 
 
 class SystemServicesPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         lay.addWidget(SectionLabel("Sistem Servisleri"))
         card = Card(
@@ -46,11 +47,11 @@ class SystemServicesPage(BasePage):
             rlay.setSpacing(12)
             nm = QLabel(name)
             nm.setStyleSheet(
-                f"color: {TEXT}; font-size: 13px; font-weight: 600; background: transparent;"
+                f"color: {Tokens.text_primary(dark)}; font-size: 13px; font-weight: 600; background: transparent;"
             )
             desc = QLabel(key)
             desc.setStyleSheet(
-                f"color: {TEXT_MUTED}; font-size: 11px; background: transparent;"
+                f"color: {Tokens.text_muted(dark)}; font-size: 11px; background: transparent;"
             )
             info = QWidget()
             ilay = QVBoxLayout(info)
@@ -69,7 +70,7 @@ class SystemServicesPage(BasePage):
         )
         status = QLabel("Tüm temel servisler aktif · 2 servis durduruldu")
         status.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 13px; background: transparent;"
+            f"color: {Tokens.text_muted(dark)}; font-size: 13px; background: transparent;"
         )
         card2.content_lay.addWidget(status)
         btn_refresh = QPushButton("Durumu yenile")

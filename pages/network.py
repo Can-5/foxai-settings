@@ -1,4 +1,4 @@
-"""Ağ ayarları sayfası."""
+"""Ağ ayarları sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -6,17 +6,18 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from pages.base_page import BasePage
-from theme import ACCENT, TEXT, TEXT_MUTED
+from theme import Tokens
 from widgets import Card, SectionLabel, SettingRow, TextControl, ToggleControl
 
 
 class NetworkPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         lay.addWidget(SectionLabel("Ağ ve internet"))
         card = Card("Kablosuz ağ (Wi-Fi)", "Kablosuz ağları yönetin.")
@@ -27,7 +28,7 @@ class NetworkPage(BasePage):
         )
         ssid = QLabel("Bağlı ağ: Foxai-Home")
         ssid.setStyleSheet(
-            f"color: {TEXT}; font-size: 13px; font-weight: 600; background: transparent;"
+            f"color: {Tokens.text_primary(dark)}; font-size: 13px; font-weight: 600; background: transparent;"
         )
         card.content_lay.addWidget(ssid)
         btn_scan = QPushButton("Ağları tara")
@@ -64,7 +65,7 @@ class NetworkPage(BasePage):
             SettingRow("VPN etkin", "Trafiği şifreli tünelle geçirin.", vpn)
         )
         proxy = QLabel("Proxy yapılandırılmadı")
-        proxy.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 13px; background: transparent;")
+        proxy.setStyleSheet(f"color: {Tokens.text_muted(dark)}; font-size: 13px; background: transparent;")
         card3.content_lay.addWidget(proxy)
         lay.addWidget(card3)
 

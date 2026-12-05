@@ -1,4 +1,4 @@
-"""Ses & Ayagıt ayarları sayfası."""
+"""Ses & Ayagıt ayarları sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import (
 )
 
 from pages.base_page import BasePage
-from theme import ACCENT
+from theme import Tokens
 from widgets import (
     Card,
     SectionLabel,
@@ -24,7 +24,7 @@ from widgets import (
 
 
 class AudioPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 

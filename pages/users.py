@@ -1,4 +1,4 @@
-"""Kullanıcılar & Gruplar sayfası (sistem seviyesinde hesap yönetimi)."""
+"""Kullanıcılar & Gruplar sayfası (sistem seviyesinde hesap yönetimi) — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -15,25 +15,26 @@ from PyQt6.QtWidgets import (
 )
 
 from pages.base_page import BasePage
-from theme import ACCENT, DANGER, SUCCESS, TEXT, TEXT_MUTED
+from theme import Tokens
 from widgets import Card, SectionLabel, SettingRow, TextControl, ToggleControl
 
 
 class UsersPage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         lay.addWidget(SectionLabel("Kullanıcı Hesapları"))
         card = Card(
             "Sistem kullanıcıları", "Bilgisayara giriş yapabilen hesapları yönetin."
         )
         users = [
-            ("ilkaycan", "Yönetici", True, f"{ACCENT}"),
-            ("misafir", "Kullanıcı", False, f"{TEXT_MUTED}"),
+            ("ilkaycan", "Yönetici", True, Tokens.accent(dark)),
+            ("misafir", "Kullanıcı", False, Tokens.text_muted(dark)),
         ]
         for username, role, active, color in users:
             row = QWidget()
@@ -51,17 +52,17 @@ class UsersPage(BasePage):
             ilay.setSpacing(2)
             un = QLabel(username)
             un.setStyleSheet(
-                f"color: {TEXT}; font-size: 13px; font-weight: 700; background: transparent;"
+                f"color: {Tokens.text_primary(dark)}; font-size: 13px; font-weight: 700; background: transparent;"
             )
             rl = QLabel(role)
             rl.setStyleSheet(
-                f"color: {TEXT_MUTED}; font-size: 11px; background: transparent;"
+                f"color: {Tokens.text_muted(dark)}; font-size: 11px; background: transparent;"
             )
             ilay.addWidget(un)
             ilay.addWidget(rl)
             status = QLabel("Etkin" if active else "Devre dışı")
             status.setStyleSheet(
-                f"color: {'{SUCCESS}' if active else '{DANGER}'}; font-size: 11px; font-weight: 700; background: transparent;"
+                f"color: {Tokens.success(dark) if active else Tokens.danger(dark)}; font-size: 11px; font-weight: 700; background: transparent;"
             )
             rlay.addWidget(dot, 0)
             rlay.addWidget(info, 1)

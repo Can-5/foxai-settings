@@ -1,4 +1,4 @@
-"""Hesap ve profil yönetimi sayfası."""
+"""Hesap ve profil yönetimi sayfası — Apple Liquid Glass token-driven."""
 
 from __future__ import annotations
 
@@ -19,13 +19,13 @@ from database import (
     get_profiles,
 )
 from pages.base_page import BasePage
-from theme import ACCENT, DANGER, TEXT, TEXT_MUTED
+from theme import Tokens
 from widgets import ActionRow, Card, SectionLabel, SettingRow, ToggleControl
 
 
 class AccountsPage(BasePage):
     def __init__(
-        self, profile_id: int, on_profile_changed, parent=None
+        self, profile_id: int | None, on_profile_changed, parent=None
     ):
         super().__init__(profile_id, parent)
         self.on_profile_changed = on_profile_changed
@@ -34,16 +34,17 @@ class AccountsPage(BasePage):
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True  # sidebar is dark
 
-        # Kart: Aktif profil
-        self.card_active = Card("Etkin Profil", "Şu anda oturum açmış olan profiliniz.")
+        # Kart: Etkin profil
+        self.card_active = Card("Etkin Profil", "Şu anki oturum profili.")
         self.lbl_active_name = QLabel()
         self.lbl_active_name.setStyleSheet(
-            f"color: {TEXT}; font-size: 16px; font-weight: 700; background: transparent;"
+            f"color: {Tokens.text_primary(dark)}; font-size: 16px; font-weight: 700; background: transparent;"
         )
         self.lbl_active_email = QLabel()
         self.lbl_active_email.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 13px; background: transparent;"
+            f"color: {Tokens.text_tertiary(dark)}; font-size: 13px; background: transparent;"
         )
         btn_switch = QPushButton("Profili değiştir")
         btn_switch.setObjectName("ghost")
@@ -73,7 +74,7 @@ class AccountsPage(BasePage):
         self.card_new = Card()
         self.input_name = QLineEdit()
         self.input_name.setPlaceholderText("Profil adı (örn. İş, Oyun, Kişisel)")
-        self.input_color = QLineEdit(f"{ACCENT}")
+        self.input_color = QLineEdit(f"{Tokens.ACCENT}")
         self.input_color.setPlaceholderText("Avatar rengi (hex)")
         btn_add = QPushButton("Profili Ekle")
         btn_add.setObjectName("primary")
@@ -93,7 +94,6 @@ class AccountsPage(BasePage):
         lay.addStretch()
 
     def refresh_profiles(self) -> None:
-        # Etkin profili göster
         profiles = get_profiles()
         active = None
         for p in profiles:
@@ -102,24 +102,19 @@ class AccountsPage(BasePage):
                 break
         if active:
             self.lbl_active_name.setText(active["name"])
-            self.lbl_active_email.setText(
-                f"Profil #{active['id']}"
-            )
+            self.lbl_active_email.setText(f"Profil #{active['id']}")
         else:
             self.lbl_active_name.setText("Profil yok")
             self.lbl_active_email.setText("Lütfen bir profil oluşturun.")
 
         # Profiller listesi
-        self.card_profiles.content_lay.takeAt(
-            0
-        ) if self.card_profiles.content_lay.count() else None
-        # eski widget'ları temizle
         while self.card_profiles.content_lay.count():
             item = self.card_profiles.content_lay.takeAt(0)
             w = item.widget()
             if w:
                 w.deleteLater()
 
+        dark = True
         for p in profiles:
             row = QWidget()
             rlay = QHBoxLayout(row)
@@ -132,12 +127,12 @@ class AccountsPage(BasePage):
             )
             name = QLabel(p["name"])
             name.setStyleSheet(
-                f"color: {TEXT}; font-size: 14px; font-weight: 600; background: transparent;"
+                f"color: {Tokens.text_primary(dark)}; font-size: 14px; font-weight: 600; background: transparent;"
             )
             if p["is_default"]:
                 name.setText(name.text() + "  (etkin)")
                 name.setStyleSheet(
-                    f"color: {ACCENT}; font-size: 14px; font-weight: 700; background: transparent;"
+                    f"color: {Tokens.ACCENT}; font-size: 14px; font-weight: 700; background: transparent;"
                 )
             btn_del = QPushButton("Sil")
             btn_del.setObjectName("danger")
@@ -171,7 +166,7 @@ class AccountsPage(BasePage):
 
     def _add_profile(self) -> None:
         name = self.input_name.text().strip()
-        color = self.input_color.text().strip() or ACCENT
+        color = self.input_color.text().strip() or Tokens.ACCENT
         if not name:
             QMessageBox.warning(self, "Eksik bilgi", "Lütfen profil adı giriniz.")
             return

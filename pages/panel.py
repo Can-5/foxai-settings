@@ -1,4 +1,4 @@
-"""Panel — YaST tarzı ana yönetim ekranı: canlı sistem özeti + hızlı eylemler."""
+"""Panel — YaST tarzı ana yönetim ekranı: canlı sistem özeti + hızlı eylemler — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (
 from pages._root import run_pkexec, run_ro, output_tail
 from pages.base_page import BasePage
 from pages.system_info import _cpu_model, _os_release
-from theme import ACCENT, CARD, INPUT, TEXT, TEXT_MUTED
+from theme import Tokens
 from widgets import Card, SectionLabel
 
 
@@ -66,15 +66,16 @@ def _disk_usage() -> str:
 def _stat_tile(title: str, value: str, detail: str = "") -> Card:
     tile = Card()
     tile.layout().setSpacing(2)
+    dark = True
     t = QLabel(title)
     t.setStyleSheet(
-        f"color: {TEXT_MUTED}; font-size: 11px; font-weight: 700; "
+        f"color: {Tokens.text_tertiary(dark)}; font-size: 11px; font-weight: 700; "
         "text-transform: uppercase; letter-spacing: 1px; background: transparent;"
     )
     v = QLabel(value)
     v.setWordWrap(True)
     v.setStyleSheet(
-        f"color: {TEXT}; font-size: 15px; font-weight: 800; background: transparent;"
+        f"color: {Tokens.text_primary(dark)}; font-size: 15px; font-weight: 800; background: transparent;"
     )
     tile.add_widget(t)
     tile.add_widget(v)
@@ -82,7 +83,7 @@ def _stat_tile(title: str, value: str, detail: str = "") -> Card:
         d = QLabel(detail)
         d.setWordWrap(True)
         d.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 11px; background: transparent;"
+            f"color: {Tokens.text_tertiary(dark)}; font-size: 11px; background: transparent;"
         )
         tile.add_widget(d)
     return tile
@@ -93,7 +94,7 @@ class PanelPage(BasePage):
 
     navigate = pyqtSignal(str)
 
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._dnf_proc: QProcess | None = None
         self._build_ui()
@@ -122,12 +123,13 @@ class PanelPage(BasePage):
             "dnf üzerinden gerçek paket durumunu sorgular (salt-okunur); "
             "kurulum ve yükseltme polkit ile sizin onayınızı ister.",
         )
+        dark = True
         self.upd_status = QLabel("Henüz denetlenmedi.")
         self.upd_status.setWordWrap(True)
         self.upd_status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.upd_status.setStyleSheet(
-            f"color: {TEXT}; font-size: 12px; font-family: monospace; "
-            f"background: {CARD}; padding: 10px 12px; border-radius: 8px; border: 1px solid {INPUT};"
+            f"color: {Tokens.text_primary(dark)}; font-size: 12px; font-family: monospace; "
+            f"background: {Tokens.bg_elevated(dark)}; padding: 10px 12px; border-radius: 8px; border: 1px solid {Tokens.border(dark)};"
         )
         upd.add_widget(self.upd_status)
         btns = QHBoxLayout()
@@ -193,14 +195,15 @@ class PanelPage(BasePage):
     # ---------- yardımcı satır ----------
     def _kv(self, key: str, value: str) -> QWidget:
         row = QWidget()
+        dark = True
         h = QHBoxLayout(row)
         h.setContentsMargins(0, 0, 0, 0)
         k = QLabel(key)
-        k.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px; background: transparent;")
+        k.setStyleSheet(f"color: {Tokens.text_tertiary(dark)}; font-size: 12px; background: transparent;")
         v = QLabel(value)
         v.setWordWrap(True)
         v.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        v.setStyleSheet(f"color: {TEXT}; font-size: 12px; font-weight: 700; background: transparent;")
+        v.setStyleSheet(f"color: {Tokens.text_primary(dark)}; font-size: 12px; font-weight: 700; background: transparent;")
         h.addWidget(k, 0)
         h.addStretch(1)
         h.addWidget(v, 0)

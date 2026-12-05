@@ -1,4 +1,4 @@
-"""Görünüm ayarları sayfası."""
+"""Görünüm ayarları sayfası — Apple Liquid Glass."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from pages.base_page import BasePage
-from theme import ACCENT, DANGER, SUCCESS, WARN
+from theme import Tokens
 from widgets import (
     ActionRow,
     Card,
@@ -18,12 +18,13 @@ from widgets import (
 
 
 class AppearancePage(BasePage):
-    def __init__(self, profile_id: int, parent=None):
+    def __init__(self, profile_id: int | None, parent=None):
         super().__init__(profile_id, parent)
         self._build_ui()
 
     def _build_ui(self) -> None:
         lay = self.lay
+        dark = True
 
         # Tema
         lay.addWidget(SectionLabel("Tema ve Renk"))
@@ -33,10 +34,11 @@ class AppearancePage(BasePage):
                 "Koyu tema", "Göz yorgunluğunu azaltan koyu arayüz.", "dark_theme"
             )
         )
-        color_lbl = QLabel(ACCENT)
+        accent = Tokens.accent(dark)
+        color_lbl = QLabel(accent)
         color_lbl.setStyleSheet(
-            f"color: {ACCENT}; font-weight: 700; background: transparent; "
-            f"padding: 6px 12px; border: 1px solid {ACCENT}; border-radius: 8px;"
+            f"color: {accent}; font-weight: 700; background: transparent; "
+            f"padding: 6px 12px; border: 1px solid {accent}; border-radius: {Tokens.RADIUS}px;"
         )
         card.add_widget(SettingRow("Vurgu rengi", "Etkin öğelerin rengi.", color_lbl))
         lay.addWidget(card)
@@ -44,9 +46,9 @@ class AppearancePage(BasePage):
         # Akcent rengi butonları
         card2 = Card("Vurgu rengi", "Tüm etkileşimli elemanların rengi.")
         colors = [
-            ("Pirinç", f"{ACCENT}"),
-            ("Yosun", f"{SUCCESS}"),
-            ("Kiremit", f"{DANGER}"),
+            ("Sistem", Tokens.accent(dark)),
+            ("Yosun", Tokens.success(dark)),
+            ("Kiremit", Tokens.danger(dark)),
             ("Yunus", "#3e7a8a"),
             ("Göktaşı", "#5a7a9a"),
             ("Krem", "#e9e6df"),
@@ -54,12 +56,12 @@ class AppearancePage(BasePage):
         color_row = QWidget()
         cl = QHBoxLayout(color_row)
         cl.setContentsMargins(0, 0, 0, 0)
-        cl.setSpacing(10)
+        cl.setSpacing(Tokens.SPACE)
         for label, hexv in colors:
             btn = QPushButton(label)
             btn.setFixedSize(70, 34)
-            dark_text = {f"{ACCENT}".lower(), f"{SUCCESS}".lower(), f"{WARN}".lower(), "#e9e6df"}
-            ink = "#14171a" if hexv.lower() in dark_text else "#ffffff"
+            dark_text = {Tokens.accent(dark).lower(), Tokens.success(dark).lower(), Tokens.warn(dark).lower(), "#e9e6df"}
+            ink = Tokens.text_primary(dark) if hexv.lower() in dark_text else "#ffffff"
             btn.setStyleSheet(
                 f"background: {hexv}; border: none; border-radius: 10px; color: {ink}; "
                 f"font-weight: 700; font-size: 12px;"
