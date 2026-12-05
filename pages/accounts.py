@@ -14,11 +14,9 @@ from PyQt6.QtWidgets import (
 )
 
 from database import (
-    create_account,
     create_profile,
     delete_profile,
     get_profiles,
-    verify_account,
 )
 from pages.base_page import BasePage
 from theme import ACCENT, DANGER, TEXT, TEXT_MUTED
@@ -27,10 +25,9 @@ from widgets import ActionRow, Card, SectionLabel, SettingRow, ToggleControl
 
 class AccountsPage(BasePage):
     def __init__(
-        self, profile_id: int, account_id: int, on_profile_changed, parent=None
+        self, profile_id: int, on_profile_changed, parent=None
     ):
         super().__init__(profile_id, parent)
-        self.account_id = account_id
         self.on_profile_changed = on_profile_changed
         self._build_ui()
         self.refresh_profiles()
@@ -97,7 +94,7 @@ class AccountsPage(BasePage):
 
     def refresh_profiles(self) -> None:
         # Etkin profili göster
-        profiles = get_profiles(self.account_id)
+        profiles = get_profiles()
         active = None
         for p in profiles:
             if p["is_default"]:
@@ -106,7 +103,7 @@ class AccountsPage(BasePage):
         if active:
             self.lbl_active_name.setText(active["name"])
             self.lbl_active_email.setText(
-                f"Hesap #{self.account_id} · Profil #{active['id']}"
+                f"Profil #{active['id']}"
             )
         else:
             self.lbl_active_name.setText("Profil yok")
@@ -163,7 +160,7 @@ class AccountsPage(BasePage):
         self.refresh_profiles()
 
     def _switch_profile_dialog(self) -> None:
-        profiles = get_profiles(self.account_id)
+        profiles = get_profiles()
         if not profiles:
             QMessageBox.information(self, "Profiller", "Henüz profil oluşturulmamış.")
             return
@@ -178,13 +175,13 @@ class AccountsPage(BasePage):
         if not name:
             QMessageBox.warning(self, "Eksik bilgi", "Lütfen profil adı giriniz.")
             return
-        pid = create_profile(self.account_id, name, color)
+        pid = create_profile(name, color)
         self.input_name.clear()
         self.on_profile_changed(pid)
         self.refresh_profiles()
 
     def _delete_profile(self, profile_id: int) -> None:
-        profiles = get_profiles(self.account_id)
+        profiles = get_profiles()
         if len(profiles) <= 1:
             QMessageBox.warning(self, "Silinemez", "En az bir profil kalmalıdır.")
             return

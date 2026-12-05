@@ -20,18 +20,14 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
     QColorDialog,
-    QTabWidget,
 )
 
 from database import (
-    account_exists,
-    create_account,
     create_profile,
     delete_profile,
     get_profiles,
     init_db,
     set_default_profile,
-    verify_account,
 )
 from pages.accounts import AccountsPage
 from pages.ai import AiPage
@@ -67,179 +63,6 @@ from theme import (
     TEXT,
     TEXT_MUTED,
 )
-
-
-class LoginPage(QWidget):
-    """Giriş / kayıt ekranı."""
-
-    login_success = pyqtSignal(int)
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setObjectName("loginPage")
-        self._build_ui()
-
-    def _build_ui(self) -> None:
-        root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(0)
-        root.addStretch()
-
-        center = QFrame()
-        center.setObjectName("loginCard")
-        center.setFixedWidth(420)
-        center.setStyleSheet(
-            f"""
-            QFrame#loginCard {{
-                background: {CARD};
-                border: 1px solid {BORDER};
-                border-radius: 20px;
-            }}
-            QLabel#loginTitle {{
-                color: {TEXT}; font-size: 26px; font-weight: 800;
-                background: transparent; padding-bottom: 4px;
-            }}
-            QLabel#loginSub {{
-                color: {TEXT_MUTED}; font-size: 13px; background: transparent;
-                padding-bottom: 24px;
-            }}
-            QLineEdit {{
-                background: {INPUT}; border: 1px solid {BORDER};
-                border-radius: 10px; padding: 10px 14px; color: {TEXT};
-                min-height: 42px;
-            }}
-            QLineEdit:focus {{ border-color: {ACCENT}; }}
-            QPushButton#primary {{
-                background: {ACCENT}; border: none; border-radius: 10px;
-                color: {BG}; font-weight: 700; padding: 10px; min-height: 42px;
-            }}
-            QPushButton#primary:hover {{ background: {ACCENT_HOVER}; }}
-            """
-        )
-        cl = QVBoxLayout(center)
-        cl.setContentsMargins(32, 32, 32, 32)
-        cl.setSpacing(14)
-
-        logo = QLabel("foxai")
-        logo.setStyleSheet(
-            f"color: {ACCENT}; font-size: 32px; font-weight: 700; background: transparent;"
-        )
-        logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        cl.addWidget(logo)
-
-        title = QLabel("Hoş geldiniz")
-        title.setObjectName("loginTitle")
-        cl.addWidget(title)
-
-        sub = QLabel("Hesabınızla giriş yapın veya yeni bir hesap oluşturun.")
-        sub.setObjectName("loginSub")
-        sub.setWordWrap(True)
-        cl.addWidget(sub)
-
-        tabs = QTabWidget()
-        tabs.setStyleSheet(
-            "QTabWidget::pane { border: none; background: transparent; } "
-            f"QTabBar::tab {{ background: transparent; color: {TEXT_MUTED}; "
-            f"font-size: 13px; font-weight: 700; padding: 10px 16px; "
-            f"border-bottom: 2px solid transparent; }} "
-            f"QTabBar::tab:selected {{ color: {ACCENT}; border-bottom: 2px solid {ACCENT}; }}"
-        )
-
-        login_w = self._build_login_tab()
-        reg_w = self._build_register_tab()
-        tabs.addTab(login_w, "Giriş Yap")
-        tabs.addTab(reg_w, "Hesap Oluştur")
-        cl.addWidget(tabs)
-        cl.addStretch()
-
-        wrap = QVBoxLayout()
-        wrap.addStretch()
-        center_h = QHBoxLayout()
-        center_h.addStretch()
-        center_h.addWidget(center)
-        center_h.addStretch()
-        wrap.addLayout(center_h)
-        wrap.addStretch()
-        root.addLayout(wrap)
-
-        self.tabs = tabs
-
-    def _build_login_tab(self) -> QWidget:
-        w = QWidget()
-        lay = QVBoxLayout(w)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(10)
-        self.login_user = QLineEdit()
-        self.login_user.setPlaceholderText("Kullanıcı adı veya e-posta")
-        self.login_pass = QLineEdit()
-        self.login_pass.setPlaceholderText("Şifre")
-        self.login_pass.setEchoMode(QLineEdit.EchoMode.Password)
-        btn = QPushButton("Giriş yap")
-        btn.setObjectName("primary")
-        btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn.clicked.connect(self._do_login)
-        lay.addWidget(self.login_user)
-        lay.addWidget(self.login_pass)
-        lay.addWidget(btn)
-        lay.addStretch()
-        return w
-
-    def _build_register_tab(self) -> QWidget:
-        w = QWidget()
-        lay = QVBoxLayout(w)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(10)
-        self.reg_user = QLineEdit()
-        self.reg_user.setPlaceholderText("Kullanıcı adı")
-        self.reg_email = QLineEdit()
-        self.reg_email.setPlaceholderText("E-posta")
-        self.reg_pass = QLineEdit()
-        self.reg_pass.setPlaceholderText("Şifre")
-        self.reg_pass.setEchoMode(QLineEdit.EchoMode.Password)
-        btn = QPushButton("Hesap oluştur")
-        btn.setObjectName("primary")
-        btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn.clicked.connect(self._do_register)
-        lay.addWidget(self.reg_user)
-        lay.addWidget(self.reg_email)
-        lay.addWidget(self.reg_pass)
-        lay.addWidget(btn)
-        lay.addStretch()
-        return w
-
-    def _do_login(self) -> None:
-        user = self.login_user.text().strip()
-        pwd = self.login_pass.text()
-        if not user or not pwd:
-            QMessageBox.warning(self, "Eksik bilgi", "Kullanıcı adı ve şifre giriniz.")
-            return
-        aid = verify_account(user, pwd)
-        if aid is None:
-            QMessageBox.warning(
-                self, "Giriş başarısız", "Kullanıcı adı veya şifre hatalı."
-            )
-            return
-        self.login_success.emit(aid)
-
-    def _do_register(self) -> None:
-        user = self.reg_user.text().strip()
-        email = self.reg_email.text().strip()
-        pwd = self.reg_pass.text()
-        if not user or not email or not pwd:
-            QMessageBox.warning(self, "Eksik bilgi", "Tüm alanları doldurunuz.")
-            return
-        if account_exists(user, email):
-            QMessageBox.warning(
-                self, "Mevcut", "Bu kullanıcı adı veya e-posta zaten kayıtlı."
-            )
-            return
-        create_account(user, email, pwd)
-        QMessageBox.information(
-            self, "Oluşturuldu", "Hesabınız oluşturuldu. Giriş yapabilirsiniz."
-        )
-        self.tabs.setCurrentIndex(0)
-        self.login_user.setText(user)
-        self.login_pass.setText(pwd)
 
 
 class NavItem(QPushButton):
@@ -288,9 +111,8 @@ class ProfileItem(QPushButton):
 class MainWindow(QWidget):
     """Ana ayarlar penceresi — 19 modül, yerel ve gizlilik odaklı."""
 
-    def __init__(self, account_id: int, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self.account_id = account_id
         self.active_profile_id = self._load_default_profile()
         self.setWindowTitle("Foxai Settings")
         self.resize(1200, 800)
@@ -302,7 +124,7 @@ class MainWindow(QWidget):
         self._show_page(0)
 
     def _load_default_profile(self) -> int:
-        profiles = get_profiles(self.account_id)
+        profiles = get_profiles()
         for p in profiles:
             if p["is_default"]:
                 return p["id"]
@@ -392,13 +214,6 @@ class MainWindow(QWidget):
         )
         btn_new_prof.clicked.connect(self._add_profile)
         sl.addWidget(btn_new_prof)
-        sl.addSpacing(12)
-
-        btn_logout = QPushButton("Çıkış yap")
-        btn_logout.setObjectName("danger")
-        btn_logout.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn_logout.clicked.connect(self._logout)
-        sl.addWidget(btn_logout)
         sl.addSpacing(16)
 
         root.addWidget(sidebar)
@@ -483,7 +298,7 @@ class MainWindow(QWidget):
             if w:
                 w.deleteLater()
 
-        profiles = get_profiles(self.account_id)
+        profiles = get_profiles()
         for p in profiles:
             item = ProfileItem(
                 p["id"],
@@ -497,7 +312,7 @@ class MainWindow(QWidget):
         self.profile_box.addStretch()
 
     def _update_top_bar(self) -> None:
-        profiles = get_profiles(self.account_id)
+        profiles = get_profiles()
         active = None
         for p in profiles:
             if p["id"] == self.active_profile_id:
@@ -509,7 +324,7 @@ class MainWindow(QWidget):
             )
             self.lbl_profile_name.setText(active["name"])
             self.lbl_profile_email.setText(
-                f"Hesap #{self.account_id} · Profil #{active['id']}"
+                f"Profil #{active['id']}"
             )
         else:
             self.lbl_profile_name.setText("Profil yok")
@@ -528,7 +343,7 @@ class MainWindow(QWidget):
         color = QColorDialog.getColor(QColor(ACCENT), self, "Avatar rengi")
         if not color.isValid():
             return
-        pid = create_profile(self.account_id, name.strip(), color.name())
+        pid = create_profile(name.strip(), color.name())
         self.active_profile_id = pid
         set_default_profile(pid)
         self._refresh_profiles()
@@ -608,7 +423,7 @@ class MainWindow(QWidget):
         elif index == 1:
             page = AiPage(pid)
         elif index == 2:
-            page = AccountsPage(pid, self.account_id, self._switch_profile)
+            page = AccountsPage(pid, self._switch_profile)
         elif index == 3:
             page = AppearancePage(pid)
         elif index == 4:
@@ -657,38 +472,14 @@ class MainWindow(QWidget):
         }
         self._show_page(mapping.get(key, 0))
 
-    def _logout(self) -> None:
-        self.account_id = -1
-        self.active_profile_id = -1
-        self.logout_requested.emit()
-
-    logout_requested = pyqtSignal()
-
 
 class App(QApplication):
     def __init__(self, argv):
         super().__init__(argv)
         self.setStyle("Fusion")
         init_db()
-        self.login = LoginPage()
-        self.login.login_success.connect(self._open_main)
-        self.login.show()
-        self.main = None
-
-    def _open_main(self, account_id: int) -> None:
-        self.main = MainWindow(account_id)
-        self.main.logout_requested.connect(self._back_to_login)
+        self.main = MainWindow()
         self.main.show()
-        self.login.hide()
-
-    def _back_to_login(self) -> None:
-        if self.main:
-            self.main.hide()
-            self.main.deleteLater()
-            self.main = None
-        self.login = LoginPage()
-        self.login.login_success.connect(self._open_main)
-        self.login.show()
 
 
 def main() -> None:

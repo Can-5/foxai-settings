@@ -1,4 +1,4 @@
-"""Veritabanı katmanı: hesaplar, profiller ve ayarlar (SQLite)."""
+"""Veritabanı katmanı: profiller ve ayarlar (SQLite). Hesap/kimlik doğrulama kaldırıldı."""
 
 from __future__ import annotations
 
@@ -21,28 +21,20 @@ def _connect() -> sqlite3.Connection:
 
 
 def init_db() -> None:
-    """Tabloları oluşturur (idempotent)."""
+    """Tabloları oluşturur (idempotent). Mevcut accounts tablosunu yok sayar."""
     conn = _connect()
     try:
         conn.executescript(
             """
-            CREATE TABLE IF NOT EXISTS accounts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT UNIQUE NOT NULL,
-                email TEXT UNIQUE NOT NULL,
-                password_hash TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                is_active INTEGER NOT NULL DEFAULT 1
-            );
+            -- Eski accounts tablosunu temizle (varsa)
+            DROP TABLE IF EXISTS accounts;
 
             CREATE TABLE IF NOT EXISTS profiles (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
                 name TEXT NOT NULL,
-                avatar_color TEXT NOT NULL DEFAULT '#409eff',
+                avatar_color TEXT NOT NULL DEFAULT '#007aff',
                 is_default INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY(account_id) REFERENCES accounts(id)
+                created_at TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS settings (
@@ -57,6 +49,10 @@ def init_db() -> None:
 
             CREATE INDEX IF NOT EXISTS idx_settings_profile_key
                 ON settings(profile_id, key);
+
+            -- İlk çalıştırmada varsayılan profili garanti et
+            INSERT OR IGNORE INTO profiles (id, name, avatar_color, is_default, created_at)
+            VALUES (1, 'Bana Özel', '#007aff', 1, datetime('now'));
             """
         )
         conn.commit()
@@ -64,82 +60,28 @@ def init_db() -> None:
         conn.close()
 
 
-def hash_password(password: str) -> str:
-    import hashlib
-
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
-
-
-def create_account(username: str, email: str, password: str) -> int:
-    conn = _connect()
-    try:
-        cur = conn.execute(
-            "INSERT INTO accounts (username, email, password_hash, created_at, is_active) "
-            "VALUES (?, ?, ?, ?, 1)",
-            (username, email, hash_password(password), datetime.utcnow().isoformat()),
-        )
-        account_id = cur.lastrowid
-        # Varsayılan profil oluştur
-        conn.execute(
-            "INSERT INTO profiles (account_id, name, avatar_color, is_default, created_at) "
-            "VALUES (?, ?, ?, 1, ?)",
-            (account_id, "Bana Özel", "#409eff", datetime.utcnow().isoformat()),
-        )
-        conn.commit()
-        return account_id
-    finally:
-        conn.close()
-
-
-def verify_account(username: str, password: str) -> int | None:
-    conn = _connect()
-    try:
-        row = conn.execute(
-            "SELECT id, password_hash FROM accounts WHERE username = ? AND is_active = 1",
-            (username,),
-        ).fetchone()
-        if row and row["password_hash"] == hash_password(password):
-            return row["id"]
-        return None
-    finally:
-        conn.close()
-
-
-def account_exists(username: str, email: str) -> bool:
-    conn = _connect()
-    try:
-        row = conn.execute(
-            "SELECT 1 FROM accounts WHERE username = ? OR email = ?",
-            (username, email),
-        ).fetchone()
-        return row is not None
-    finally:
-        conn.close()
-
-
-def get_profiles(account_id: int) -> list[dict[str, Any]]:
+def get_profiles() -> list[dict[str, Any]]:
+    """Tüm profilleri döndürür (account_id filtresi kaldırıldı)."""
     conn = _connect()
     try:
         rows = conn.execute(
-            "SELECT * FROM profiles WHERE account_id = ? ORDER BY is_default DESC, name",
-            (account_id,),
+            "SELECT * FROM profiles ORDER BY is_default DESC, name"
         ).fetchall()
         return [dict(r) for r in rows]
     finally:
         conn.close()
 
 
-def create_profile(account_id: int, name: str, avatar_color: str) -> int:
+def create_profile(name: str, avatar_color: str) -> int:
+    """Yeni profil oluşturur ve varsayılan yapar."""
     conn = _connect()
     try:
         # Eski varsayılanı kaldır
-        conn.execute(
-            "UPDATE profiles SET is_default = 0 WHERE account_id = ?", (account_id,)
-        )
+        conn.execute("UPDATE profiles SET is_default = 0")
         cur = conn.execute(
-            "INSERT INTO profiles (account_id, name, avatar_color, is_default, created_at) "
-            "VALUES (?, ?, ?, 1, ?)",
-            (account_id, name, avatar_color, datetime.utcnow().isoformat()),
+            "INSERT INTO profiles (name, avatar_color, is_default, created_at) "
+            "VALUES (?, ?, 1, ?)",
+            (name, avatar_color, datetime.utcnow().isoformat()),
         )
         pid = cur.lastrowid
         conn.commit()
@@ -149,25 +91,20 @@ def create_profile(account_id: int, name: str, avatar_color: str) -> int:
 
 
 def set_default_profile(profile_id: int) -> None:
+    """Profili varsayılan olarak işaretler."""
     conn = _connect()
     try:
-        row = conn.execute(
-            "SELECT account_id FROM profiles WHERE id = ?", (profile_id,)
-        ).fetchone()
-        if row:
-            conn.execute(
-                "UPDATE profiles SET is_default = 0 WHERE account_id = ?",
-                (row["account_id"],),
-            )
-            conn.execute(
-                "UPDATE profiles SET is_default = 1 WHERE id = ?", (profile_id,)
-            )
-            conn.commit()
+        conn.execute("UPDATE profiles SET is_default = 0")
+        conn.execute(
+            "UPDATE profiles SET is_default = 1 WHERE id = ?", (profile_id,)
+        )
+        conn.commit()
     finally:
         conn.close()
 
 
 def delete_profile(profile_id: int) -> None:
+    """Profili silir (en az bir profil kalmalı)."""
     conn = _connect()
     try:
         conn.execute("DELETE FROM profiles WHERE id = ?", (profile_id,))
